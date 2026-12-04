@@ -16,6 +16,7 @@ import AppShell from '@/components/AppShell.vue'
 import CraftImage from '@/components/projects/CraftImage.vue'
 import ProgressBar from '@/components/projects/ProgressBar.vue'
 import StatusBadge from '@/components/projects/StatusBadge.vue'
+import PriorityMaterials from '@/components/projects/PriorityMaterials.vue'
 import Flower from '@/components/doodles/Flower.vue'
 import Star from '@/components/doodles/Star.vue'
 
@@ -396,6 +397,12 @@ onUnmounted(() => {
           </div>
         </div>
       </div>
+
+      <!-- Priority Materials -->
+      <PriorityMaterials
+        :key="project.id"
+        :project-id="project.id"
+      />
 
       <!-- Materials & Notes -->
       <div class="grid gap-6 md:grid-cols-2">

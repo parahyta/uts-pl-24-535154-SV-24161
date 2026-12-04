@@ -38,3 +38,16 @@ export async function deleteProject(id) {
   const response = await api.delete(`/projects/${id}`)
   return response.data
 }
+
+export async function getProjectMaterials(id) {
+  const response = await api.get(`/projects/${id}/materials`)
+  return response.data.data
+}
+
+export async function createProjectMaterial(id, name) {
+  const response = await api.post(`/projects/${id}/materials`, {
+    name,
+  })
+
+  return response.data.data
+}
