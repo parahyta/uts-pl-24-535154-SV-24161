@@ -2,6 +2,7 @@
 {
     frankenphp
     auto_https off
+    metrics
 }
 
 :80 {
@@ -17,4 +18,8 @@
         output stdout
         format console
     }
+}
+
+:9180 {
+    metrics /metrics
 }
