@@ -1,0 +1,14 @@
+
+groups:
+  - name: craftory-alerts
+    rules:
+      - alert: CraftoryBackendDown
+        expr: up{job="craftory-backend"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          service: backend
+        annotations:
+          summary: "Backend Craftory tidak dapat dijangkau"
+          description: "Prometheus gagal mengambil metrik backend Craftory selama minimal satu menit."
+          action: "Jalankan docker compose ps terlebih dahulu, kemudian periksa docker compose logs --tail=50 backend."
