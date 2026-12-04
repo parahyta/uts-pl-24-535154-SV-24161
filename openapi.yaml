@@ -1,0 +1,182 @@
+
+openapi: 3.0.3
+
+info:
+  title: Craftory Project Materials API
+  version: 1.0.0
+  description: API untuk mengelola daftar bahan prioritas proyek Craftory.
+
+servers:
+  - url: /api
+
+security:
+  - bearerAuth: []
+
+paths:
+  /projects/{project}/materials:
+    parameters:
+      - name: project
+        in: path
+        required: true
+        description: ID proyek kerajinan.
+        schema:
+          type: integer
+          format: int64
+
+    get:
+      summary: Menampilkan daftar bahan prioritas proyek
+      description: >
+        Hanya dapat diakses oleh pemilik proyek.
+        Daftar diurutkan berdasarkan ID secara ascending.
+      operationId: listProjectMaterials
+      responses:
+        '200':
+          description: Daftar bahan berhasil ditampilkan.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                properties:
+                  data:
+                    type: array
+                    maxItems: 5
+                    items:
+                      $ref: '#/components/schemas/ProjectMaterial'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '404':
+          $ref: '#/components/responses/ProjectNotFound'
+
+    post:
+      summary: Menambahkan bahan prioritas
+      description: >
+        Hanya pemilik proyek yang dapat menambahkan bahan.
+        Maksimal lima bahan per proyek. Nama bahan dipangkas
+        pada bagian awal dan akhir sebelum divalidasi.
+        Nama yang sama persis pada proyek yang sama ditolak.
+        Pemeriksaan duplikasi dilakukan sebelum pemeriksaan
+        batas jumlah bahan.
+      operationId: createProjectMaterial
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - name
+              properties:
+                name:
+                  type: string
+                  minLength: 1
+                  description: Nama bahan, maksimal 100 karakter setelah trim.
+                  example: Benang katun
+      responses:
+        '201':
+          description: Bahan berhasil disimpan.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/ProjectMaterial'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '404':
+          $ref: '#/components/responses/ProjectNotFound'
+        '409':
+          description: Nama bahan sudah ada pada proyek yang sama.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                message: Bahan sudah ada pada proyek ini.
+        '422':
+          description: Input tidak valid atau batas lima bahan tercapai.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+              examples:
+                materialLimit:
+                  summary: Batas jumlah bahan tercapai
+                  value:
+                    message: Maksimal 5 bahan prioritas per proyek.
+                    errors:
+                      name:
+                        - Maksimal 5 bahan prioritas per proyek.
+                invalidName:
+                  summary: Nama bahan tidak valid
+                  value:
+                    message: Nama bahan wajib diisi.
+                    errors:
+                      name:
+                        - Nama bahan wajib diisi.
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      description: Token autentikasi Laravel Sanctum.
+
+  schemas:
+    ProjectMaterial:
+      type: object
+      required:
+        - id
+        - name
+      properties:
+        id:
+          type: integer
+          format: int64
+          example: 1
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+          example: Benang katun
+
+    Error:
+      type: object
+      required:
+        - message
+      properties:
+        message:
+          type: string
+
+    ValidationError:
+      type: object
+      required:
+        - message
+        - errors
+      properties:
+        message:
+          type: string
+        errors:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              type: string
+
+  responses:
+    Unauthenticated:
+      description: Pengguna belum terautentikasi.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+
+    ProjectNotFound:
+      description: Proyek tidak ditemukan atau bukan milik pengguna.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
