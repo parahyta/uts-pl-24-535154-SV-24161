@@ -39,6 +39,12 @@ FROM base AS runtime
 
 WORKDIR /app
 
+# Apply available OS security updates
+RUN apt-get update \
+    && apt-get upgrade -y \
+    && apt-get clean \
+    && rm -rf /var/lib/apt/lists/*
+
 COPY --from=build /app /app
 
 # Give Laravel access to writable directories
