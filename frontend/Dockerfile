@@ -17,6 +17,9 @@ RUN npm run build
 # Stage 2: Serve Vue using Nginx
 FROM nginx:stable-alpine@sha256:83cc137be6094da4a311e2882a048eb15d463ff06250f4c05dd611d27468bdce AS runtime
 
+# Apply security updates for vulnerable Alpine packages
+RUN apk upgrade --no-cache busybox busybox-binsh ssl_client
+
 # Prepare Nginx for non-root execution
 RUN sed -i '/^[[:space:]]*user[[:space:]]/d' /etc/nginx/nginx.conf \
     && sed -i 's|/var/run/nginx.pid|/tmp/nginx.pid|;s|/run/nginx.pid|/tmp/nginx.pid|' /etc/nginx/nginx.conf \
