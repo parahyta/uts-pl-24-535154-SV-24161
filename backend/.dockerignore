@@ -22,3 +22,9 @@ database/*.sqlite-journal
 .vscode/
 
 npm-debug.log*
+
+# Test files
+tests/
+phpunit.xml
+.phpunit.cache/
+.phpunit.result.cache
