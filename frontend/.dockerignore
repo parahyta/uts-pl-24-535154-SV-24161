@@ -16,3 +16,10 @@ coverage/
 
 npm-debug.log*
 yarn-error.log*
+
+# Test files
+test/
+tests/
+**/__tests__/
+**/*.test.*
+**/*.spec.*
