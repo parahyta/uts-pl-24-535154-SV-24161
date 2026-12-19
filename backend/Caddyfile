@@ -1,11 +1,10 @@
-
 {
     frankenphp
     auto_https off
     metrics
 }
 
-:80 {
+:8080 {
     root * /app/public
 
     encode zstd gzip
